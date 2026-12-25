@@ -1,7 +1,7 @@
 # Asymptotics and Non-Monotone Overshoot of Distinct Shannon Entropies of Integer Partitions (OEIS A383683)
 
 Jeremy Benisek (CyberAxe), Don't Panic Business Technologies (https://dontpanic.biz). Standalone note v1.1, 20 December 2026.
-Paper: `paper.pdf` (LaTeX source `paper.tex`, LNCS class in `source/`). OEIS entry: https://oeis.org/A383683. Contact: jb@dontpanic.biz, @cyberaxe on X.
+Paper: `Asymptotics_and_Non-Monotone_Overshoot_of_Distinct_Shannon_Entropies_of_Integer_Partitions_OEIS_A383683_Jeremy_Benisek_CyberAxe_v1.1_2026-12-20.pdf` (LaTeX source `paper.tex`, LNCS class in `source/`). OEIS entry: https://oeis.org/A383683. Contact: jb@dontpanic.biz, @cyberaxe on X.
 
 For an integer partition lambda of k with a_j parts of size j, its normalized Shannon entropy
 H_2(lambda/k) = log2 k - (1/k) log2 J(lambda) is uniquely indexed by the integer J(lambda) = prod_j j^(j a_j).
@@ -31,7 +31,7 @@ paper's enumeration limit and takes hours).
 
 ## Files
 
-- `paper.pdf`, `paper.tex`, `source/` - the note and its LaTeX source (LNCS class).
+- `Asymptotics_and_Non-Monotone_Overshoot_of_Distinct_Shannon_Entropies_of_Integer_Partitions_OEIS_A383683_Jeremy_Benisek_CyberAxe_v1.1_2026-12-20.pdf`, `paper.tex`, `source/` - the note and its LaTeX source (LNCS class).
 - `a383683_distinct_entropies.py` - exact enumerator of OEIS A383683.
 - `ARXIV_METADATA.txt` - category, abstract and submission metadata.
 - `SHA256SUMS` - hashes of every file in this repository.
