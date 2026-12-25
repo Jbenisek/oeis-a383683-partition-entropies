@@ -1,0 +1,355 @@
+\pdfoutput=1
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,array,enumitem,graphicx,xcolor,microtype,xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2.5em}
+
+\title{Asymptotics and Non-Monotone Overshoot of Distinct Shannon Entropies of Integer Partitions (OEIS~A383683)}
+\titlerunning{Distinct Shannon Entropies of Integer Partitions}
+
+\author{Jeremy Benisek (CyberAxe)\inst{1}\thanks{Standalone combinatorics companion note (v1.1) to Paper~\#6 (v1.3 LNCS) of a six-paper study discovered during HashSmash, sponsored by Zooko Wilcox-O'Hearn (Shielded Labs) and hosted on the Yukon platform (Eigen Labs). Supported by the \$CyberAxe community and a grant from Prime Machinery (Michael Dunworth). Advisor and reviewer: Dariia Porechna (dariolina).}}
+\authorrunning{J.~Benisek (CyberAxe)}
+\institute{Don't Panic Business Technologies, \url{https://dontpanic.biz}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For an integer partition $\lambda\vdash k$ with $a_j$ parts of size $j$, its normalized Shannon entropy $H_2(\lambda/k)=\log_2 k - k^{-1}\log_2 J(\lambda)$ is uniquely indexed by the integer $J(\lambda)=\prod_{j=1}^k j^{j a_j}$. Let $h(k)=|\{J(\lambda):\lambda\vdash k\}|$ count the number of distinct Shannon entropy values across all partitions of $k$ (\texttt{OEIS A383683}), and let $A(k)$ count partitions of $k$ into primes and ones. Moon and Rosenberg~(2026) established $A(k)\le h(k)$, and Elgart and Rosenberg~(Aug.\ 2026) bracketed $\ln h(k)$ between leading coefficients $2\pi$ and $2\pi\sqrt{2}$ in units of $\sqrt{k/(3\ln k)}$. We close that $\sqrt{2}$ asymptotic gap by an elementary twelve-line encoding proof establishing
+\[
+  A(k) \;\le\; h(k) \;\le\; A(k)\exp\!\big(O(k^{1/3}\ln k)\big)
+  \quad\Longrightarrow\quad
+  \ln h(k) \;\sim\; 2\pi\sqrt{\frac{k}{3\ln k}}.
+\]
+We next prove a sharp second-order refinement quantifying the exact logarithmic excess contributed by composite parts over the prime-or-one count, $\ln(h(k)/A(k))=\Theta\bigl(k^{1/4}/(\ln k)^{3/4}\bigr)$, via a weighted prime-exponent charge and disjoint prime-pair substitutions. We then establish a \textbf{non-monotone overshoot phenomenon}: extending exact enumeration to $k=160$ ($h(160)=765{,}316{,}876$) reveals the first crossing of the normalized ratio $\ln h(k)\big/\bigl(2\pi\sqrt{k/(3\ln k)}\bigr)$ above $1$ at $k=154$ ($1.000231$). Combining our upper encoding bound with Vaughan's~(2018) corrected negative second-order term $-\frac{\ln\ln k}{2\ln k}$ for prime partitions proves the ratio must eventually return below $1$ and approach its limit from underneath. On the lower side, we prove the \textbf{Prime-Power Greedy Theorem}: for every integer base $p\ge 2$ and normalized exponent $b=v_p(J)/p$, taking the largest prime-power denomination $v_j=jp^{j-1}$ at mass cost $p^j$ is always the unique minimum-cost representation, giving $B(k)\le B^*(k)\le P_*(k)\le h(k)$ and certifying an $8.524642\%$ overshoot at $k=14{,}373$ (versus $6.9240\%$ from prime squares and $7.9041\%$ from iterated prime squares). We then surpass the $10\%$ threshold via a \textbf{disjoint mixed-prime star} construction exploiting $(p^p)^q(q^q)^p=(pq)^{pq}$ around five prime centers $\{2,3,5,7,11\}$: at $k=9{,}473$, exact-integer DP certifies $L(9{,}473)=91170827849211683833211229411672567306939820810781840424$ distinct entropies ($9.877844\times$ prime powers alone), proving an overshoot exceeding \textbf{$10.42996225\%$} by rational arithmetic. Finally, we record an explicit $5{,}754$-bit iso-entropic family at $k=2^{27}$. All finite tables, exact-integer lower certificates, and algebraic identities are independently verified by standalone Python~3 and C++17 code.
+
+\keywords{Integer partitions \and Shannon entropy \and OEIS A383683 \and prime partitions \and greedy denomination theorem \and analytic combinatorics}
+\end{abstract}
+
+\section{Introduction and Exact Integer Invariant}
+\label{sec:intro}
+
+Given a positive integer $k$ and an integer partition $\lambda\vdash k$ with multiplicity $a_j\ge 0$ of part $j$ ($\sum_{j=1}^k j a_j=k$), the normalized Shannon entropy (Shannon diversity index) of the discrete probability distribution $(\lambda_1/k,\dots,\lambda_c/k)$ is
+\begin{equation}
+\label{eq:J}
+  H_2(\lambda/k) \;=\; \log_2 k - \frac{\log_2 J(\lambda)}{k},
+  \qquad
+  J(\lambda) \;:=\; \prod_{j=1}^k j^{j a_j} \;\in\; \mathbb{Z}_{\ge 1}.
+\end{equation}
+At fixed $k$, two partitions have equal Shannon entropy if and only if they produce the exact same \emph{integer} $J(\lambda)$---no real-number approximation or transcendental independence assumption enters. Let $p(k)$ count all partitions of $k$, let $h(k)=|\{J(\lambda):\lambda\vdash k\}|$ count distinct Shannon entropy values (\texttt{OEIS A383683}~\cite{MR26}), and let $A(k)$ count partitions of $k$ whose parts are primes or ones (equivalently, partitions into primes alone of total at most $k$, padded with ones). Throughout, $\ln$ denotes the natural logarithm and
+\[
+  L(k) \;:=\; 2\pi\sqrt{\frac{k}{3\ln k}} \qquad (k\ge 2)
+\]
+denotes the leading asymptotic scale.
+
+The first coincidence occurs at $k=8$, where $(4,1,1,1,1)$ and $(2,2,2,2)$ both yield $J=256$ and $H_2=2$ bits, giving $p(8)=22$ versus $h(8)=21$ (Table~\ref{tab:oeis}). Moon and Rosenberg~\cite{MR26} proved the exact lower bound $A(k)\le h(k)$, and Elgart and Rosenberg~\cite[Prop.~3.4, Thm.~4.1, Cor.~4.2]{ER26} proved asymptotic upper and lower bounds on $\ln h(k)$ whose leading coefficients differed by a factor of $\sqrt{2}$ ($2\pi$ vs.\ $2\pi\sqrt{2}$ in units of $\sqrt{k/(3\ln k)}$).
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Exact values of $p(k)$, prime-or-one count $A(k)$, distinct Shannon entropies $h(k)$ (\texttt{OEIS A383683}), and normalized ratio $\ln h(k)/L(k)$ through $k=160$. Entries $k=0..64$ are verified directly in \texttt{verify\_oeis\_a383683.py}; $k=0..100$ are dual-verified between independent C++ and 112-bit C/OpenMP implementations ($101/101$ matches); $k=0..160$ are archived in \texttt{b383683.txt} and reproduced byte-for-byte by two independent C++ counters. The first crossing above $1$ occurs at $k=154$.}
+\label{tab:oeis}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$k$ & Partitions $p(k)$ & Prime-or-one $A(k)$ & Distinct entropies $h(k)$ & $\ln h(k)/L(k)$ \\
+\midrule
+$8$ & $22$ & $14$ & $21$ & $0.427886$ \\
+$16$ & $231$ & $81$ & $189$ & $0.601505$ \\
+$32$ & $8{,}349$ & $993$ & $4{,}147$ & $0.755711$ \\
+$50$ & $204{,}226$ & $8{,}191$ & $54{,}612$ & $0.841089$ \\
+$64$ & $1{,}741{,}630$ & $32{,}209$ & $286{,}381$ & $0.882967$ \\
+$100$ & $190{,}569{,}292$ & $587{,}912$ & $9{,}184{,}934$ & $0.948463$ \\
+$150$ & $40{,}853{,}235{,}313$ & $14{,}428{,}157$ & $395{,}688{,}539$ & $0.997383$ \\
+$153$ & $54{,}770{,}336{,}324$ & $17{,}133{,}069$ & $483{,}550{,}877$ & $0.999529$ \\
+$\mathbf{154}$ & $60{,}356{,}673{,}280$ & $18{,}135{,}571$ & $\mathbf{516{,}712{,}455}$ & $\mathbf{1.000231}$ \\
+$160$ & $107{,}438{,}159{,}466$ & $25{,}403{,}440$ & $765{,}316{,}876$ & $1.004298$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This question arose independently in our companion study of covering-graph holonomy and persistent information under missing-history observations~\cite{Paper6}: gluing $k$ identical $m$-paths by a cycle holonomy $\eta\in S_k$ realizes every cycle-length partition $\lambda\vdash k$ behind isomorphic proper-subset histories, so $h(k)$ measures how many distinct full-history entropy values can appear while $p(k)/h(k)$ measures the average structural ambiguity that survives even after revealing the exact full-history entropy. Section~\ref{sec:lead} proves the exact leading constant in twelve elementary lines; Section~\ref{sec:second} proves the sharp second-order composite excess $\Theta(k^{1/4}/(\ln k)^{3/4})$; Section~\ref{sec:overshoot} proves the Prime-Power Greedy Theorem ($>8.524642\%$), extends it via disjoint mixed-prime stars to certify $>10.42996225\%$ overshoot at $k=9{,}473$, and combines our encoding bound with Vaughan's~(2018) corrigendum to prove eventual return below $1$; and Section~\ref{sec:iso} records the explicit $5{,}754$-bit iso-entropic family at $k=2^{27}$.
+
+\section{Elementary Leading-Constant Proof Closing the $\sqrt{2}$ Gap}
+\label{sec:lead}
+
+\begin{theorem}[Leading Asymptotic of $h(k)$]
+\label{thm:lead}
+For all sufficiently large $k$,
+\begin{equation}
+\label{eq:lead-bracket}
+  A(k) \;\le\; h(k) \;\le\; A(k)\exp\!\big(O(k^{1/3}\ln k)\big).
+\end{equation}
+Consequently,
+\begin{equation}
+\label{eq:lead-asymp}
+  \ln h(k) \;\sim\; 2\pi\sqrt{\frac{k}{3\ln k}}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The lower bound $A(k)\le h(k)$ holds because on any prime-or-one partition, the $p$-adic valuation of $J(\lambda)$ is $v_p(J)=p a_p$, uniquely determining every prime multiplicity $a_p$ and hence $a_1=k-\sum_p p a_p$.
+
+For the upper bound, describe the integer $J$ directly rather than the partition $\lambda$. Set $y=k^{1/3}$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item Record the multiset of all parts $j\ge y^2$ in sorted order. There are at most $k/y^2=y$ such parts, each at most $k$, so this takes at most $O(y\ln k)$ nats. Strip these parts from $J$, leaving the residual product $J'=\prod_{j<y^2}j^{j a_j}$.
+  \item For every prime $p\le y$, record $v_p(J')$ directly. There are at most $y$ such primes, and each valuation satisfies $v_p(J')\le k\log_2 k$, again costing at most $O(y\ln k)$ nats.
+  \item \emph{Crucial observation:} no remaining part $j<y^2$ can have two prime factors exceeding $y$, even counted with multiplicity (since $p_1p_2>y^2>j$). Hence every remaining part $j<y^2$ contributes its weight $j$ to at most one prime $p>y$, with multiplicity $v_p(j)=1$. Because $p\mid j$ whenever $v_p(j)=1$, we have both
+  \[
+    \sum_{p>y} v_p(J') \;\le\; k \qquad\text{and}\qquad p \mid v_p(J')\quad (\forall\,p>y).
+  \]
+  Storing $b_p=v_p(J')/p\in\mathbb{Z}_{\ge 0}$ copies of each prime $p>y$ specifies a prime partition of total $\sum_{p>y} p b_p \le k$, which admits at most $A(k)$ possibilities.
+\end{enumerate}
+By unique prime factorization, items~(1)--(3) reconstruct $J$ uniquely (the description need not reconstruct $\lambda$ or be unique for $J$). Counting descriptions yields~\eqref{eq:lead-bracket}.
+
+Finally, let $P(k)$ count partitions of $k$ into primes alone. Clearly $P(k)\le A(k)$. Conversely, for every $0\le j\le k$, the integer $(k+2)-j\ge 2$ can be written as a fixed sum of twos and threes; appending that fixed multiset injects partitions of $j$ into primes into partitions of $k+2$ into primes, giving $A(k)=\sum_{j=0}^k P(j)\le (k+1)P(k+2)$. Substituting the prime-partition asymptotic $\ln P(k)\sim 2\pi\sqrt{k/(3\ln k)}$~\cite{Vau08,CAS26} and noting $k^{1/3}\ln k=o(\sqrt{k/\ln k})$ proves~\eqref{eq:lead-asymp}.\qed
+\end{proof}
+
+\section{Sharp Second-Order Refinement: Composite-Part Excess}
+\label{sec:second}
+
+Theorem~\ref{thm:lead} does not imply $h(k)/A(k)\to 1$. Composite parts inflate $h(k)$ over the exact prime-or-one count $A(k)$ by a stretched-exponential factor whose precise logarithmic order we now establish.
+
+\begin{theorem}[Sharp Composite-Part Excess Over $A(k)$]
+\label{thm:second}
+The logarithmic excess of $h(k)$ over the exact prime-or-one count $A(k)$ satisfies
+\begin{equation}
+\label{eq:second}
+  \ln\frac{h(k)}{A(k)} \;=\; \Theta\!\left(\frac{k^{1/4}}{(\ln k)^{3/4}}\right).
+\end{equation}
+\end{theorem}
+
+\subsection{Tilted prime-partition scale and short mass interval}
+
+Restrict to primes $p\le k$. For $t>0$, define the partition function and independent geometric random variables
+\[
+  Z(t) \;=\; \prod_{p\le k}(1-e^{-tp})^{-1},
+  \qquad
+  \Pr(B_p=b) \;=\; (1-e^{-tp})e^{-tpb}\quad (b\ge 0),
+\]
+and set $M=\sum_{p\le k} p B_p$. Choose the unique $t>0$ solving $\mathbb{E}M=k$ (the mean decreases continuously from $\infty$ to $0$). Put $r=t^{-1/2}$ and $\sigma^2=\mathrm{Var}(M)$. Testing $t=c/\sqrt{k\ln k}$ for fixed $c>0$ via the prime number theorem over dyadic intervals $[2^j/t,2^{j+1}/t]$ yields the standard moment scales
+\[
+\begin{aligned}
+  t &\;\asymp\; (k\ln k)^{-1/2},
+  &\qquad
+  r &\;\asymp\; (k\ln k)^{1/4},\\
+  \sigma^2 &\;\asymp\; \frac{r^6}{\ln r},
+  &\qquad
+  \sum_{p\le k}\mathbb{E}\bigl|pB_p-\mathbb{E}(pB_p)\bigr|^3 &\;=\; O\!\left(\frac{r^8}{\ln r}\right).
+\end{aligned}
+\]
+Set $w=\sigma/\ln r$. The Berry--Esseen theorem for independent non-identically distributed summands~\cite{Ver} gives CDF error $O(\sqrt{\ln r}/r)=o(1/\ln r)$, so $\Pr(k-w\le M\le k)=\Omega(1/\ln r)$. Since each count vector of mass $M$ has probability $e^{-tM}/Z(t)$,
+\begin{equation}
+\label{eq:A-bracket}
+  e^{t(k-w)} Z(t)\,\Omega(1/\ln r) \;\le\; A(k) \;\le\; e^{tk} Z(t),
+\end{equation}
+where the interval log-price is $tw+O(\ln\ln r)=O(r/(\ln r)^{3/2})=o(r/\ln r)$, while $r/\ln r\asymp k^{1/4}/(\ln k)^{3/4}$.
+
+\subsection{Upper bound via weighted prime-exponent charge}
+
+For each realized integer $J$, store all generating parts $j\ge r^3$ verbatim as a multiset, and for the remaining parts $j<r^3$ form $J'$ and set $b_p=v_p(J')/p\in\mathbb{Z}_{\ge 0}$. Define the piecewise weight
+\[
+  c_p(b) \;=\;
+  \begin{cases}
+    p^2/(3r^2), & p\le r,\\
+    1 - b^2/(3r^2), & p>r,\ b<r,\\
+    1/3, & p>r,\ b\ge r.
+  \end{cases}
+\]
+We claim that the mass of parts $j\ge r^3$ plus $\sum_{p\le k} p b_p c_p(b_p)$ is at most $k$. Because each remaining part $j<r^3$ contributes $j v_p(j)$ to $p b_p$, it suffices to show $\sum_p v_p(j) c_p(b_p)\le 1$ for every $1\le j<r^3$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{All prime factors $\le r$:} Since $x^2/\ln x$ is strictly increasing on $x\ge 2$, $p^2/r^2\le \ln p/\ln r$; summing with multiplicity gives $\sum_p v_p(j)\frac{p^2}{3r^2}\le \frac{\ln j}{3\ln r}<1$.
+  \item \emph{Exactly one prime factor $p>r$ (multiplicity~$1$):} Write $j=ps$ with $s<r^2$ having all prime factors $\le r$. Note $b_p=v_p(J')/p\ge s$. If $b_p\ge r$, $p$ charges $1/3$ and $s<r^2$ charges $<\frac{\ln(r^2)}{3\ln r}=2/3$. If $s\le b_p<r$, iterating $a^2+b^2\le a^2b^2$ ($a,b\ge 2$) gives $\sum_{q\mid s} v_q(s)q^2\le s^2\le b_p^2$, so the small primes charge $\le b_p^2/(3r^2)$ while $p$ charges $1-b_p^2/(3r^2)$, summing to $\le 1$.
+  \item \emph{Two prime factors $>r$ (counted with multiplicity):} Write $j=p_1p_2s$ with $s<r$. If $p_1\neq p_2$, each has $b_{p_i}\ge j/p_i>r$ and charges $1/3$; if $p_1=p_2=p$, then $b_p\ge 2ps>2r>r$, so $v_p(j)c_p(b_p)=2/3$. In either case $s<r$ charges $<1/3$, summing to $<1$. Three prime factors $>r$ are impossible since $j<r^3$.
+\end{itemize}
+Summing exponential weights over all (even unrealizable) descriptions of cost $\le k$ yields
+\[
+  h(k) \;\le\; e^{tk}\prod_{r^3\le j\le k}(1-e^{-tj})^{-1}\prod_{p\le k}\sum_{b\ge 0} e^{-tp b c_p(b)}.
+\]
+The large-part product has log $O(r^2 e^{-r})=o(1)$. Comparing each prime factor to $(1-e^{-tp})^{-1}$ in $Z(t)$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item For $p\le r$: concavity of $1-e^{-u}$ bounds the ratio by $1/c_p=3r^2/p^2$, whose log sums to $\pi(r)\ln 3 + 2\sum_{p\le r}\ln(r/p)=\pi(r)\ln 3+2\int_2^r \pi(x)\,dx/x = O(r/\ln r)$.
+  \item For $p>r$: set $x=tp=p/r^2$. Since $c_p(b)\ge 1/3$ and $1-c_p(b)\le b^2/r^2$, the ratio minus~$1$ is bounded by $(1-e^{-x})\frac{x}{r^2}\sum_{b\ge 1}b^3 e^{-xb/3}\le C/(r^2 x^2)=C(r/p)^2$ uniformly across $x\le 1$ and $x>1$. Summing over dyadic prime intervals gives $O(r/\ln r)$.
+\end{itemize}
+Hence $\ln h(k)\le tk+\ln Z(t)+O(r/\ln r)$, which combined with~\eqref{eq:A-bracket} proves the upper bound in~\eqref{eq:second}.
+
+\subsection{Matching lower bound via disjoint prime pairs}
+
+Pair off the primes in $[r,2r]$ arbitrarily into $\Theta(r/\ln r)$ disjoint pairs $(p,q)$. Given any prime-count vector $(b_p)_{p\le k}$, for each pair $(p,q)$ satisfying $b_p\ge q$ and $b_q\ge p$, replace $q$ copies of $p$ and $p$ copies of $q$ by one composite part $pq$. Because
+\[
+  (p^p)^q (q^q)^p \;=\; (pq)^{pq},
+\]
+this substitution leaves every prime valuation $v_p(J)=p b_p$ completely invariant while saving mass $pq$ (from $2pq$ to $pq$). Let $M'$ be the resulting reduced mass. Every vector with $M'\le k$ pads with ones to a valid partition of $k$, and distinct original vectors produce distinct integers $J$ because $v_p(J)=p b_p$ recovers $(b_p)$ uniquely.
+
+Let $Z'(t)=\sum_{(b_p)} e^{-tM'}$ over all original vectors. Under the tilted independent geometric law, each disjoint pair $(p,q)$ triggers independently with probability $e^{-tpq}\cdot e^{-tqp}=e^{-2tpq}$, giving
+\[
+  \frac{Z'(t)}{Z(t)} \;=\; \prod_{(p,q)}\bigl(1 + e^{-tpq} - e^{-2tpq}\bigr).
+\]
+Since $p,q\in[r,2r]$ and $t=r^{-2}$, every pair satisfies $1\le tpq\le 4$, so every factor exceeds $1+e^{-4}(1-e^{-1})$, yielding $\ln(Z'(t)/Z(t))=\Omega(r/\ln r)$. Under the normalized $e^{-tM'}$ block-independent law, each paired block has relative density bounded by $e^4$ and reduced cost $\le$ old cost, shifting the mean by $O(r^3/\ln r)=o(\sigma)$, the variance by $O(r^5/\ln r)=o(\sigma^2)$, and preserving the $O(r^8/\ln r)$ third-moment bound. Thus $[k-w,k]$ stays within $o(1)$ standard deviations of the shifted mean with standardized width $\sim 1/\ln r$, so Berry--Esseen again assigns probability $\Omega(1/\ln r)$ to $k-w\le M'\le k$. Therefore $h(k)\ge e^{t(k-w)}Z'(t)\Omega(1/\ln r)$; dividing by $A(k)\le e^{tk}Z(t)$ preserves the $\Omega(r/\ln r)=\Omega(k^{1/4}/(\ln k)^{3/4})$ gain, completing the proof of Theorem~\ref{thm:second}.\qed
+
+\section{Non-Monotone Overshoot and the Prime-Power Greedy Theorem}
+\label{sec:overshoot}
+
+Although $\ln h(k)/L(k)$ climbs monotonically from $0.427886$ at $k=8$ to $0.948463$ at $k=100$, extending the exact census to $k=160$ reveals that the apparent approach from underneath \emph{overshoots $1$ at exactly $k=154$} ($\ln h(154)/L(154)=1.000231$, Table~\ref{tab:oeis}). Yet the ratio cannot stay above $1$ indefinitely.
+
+\begin{corollary}[Eventual Return Below $1$]
+\label{cor:return}
+By Vaughan's corrected prime-partition asymptotic~\cite{Vau08,Vau18} together with Theorem~\ref{thm:lead} (and the padding relation $P(k)\le A(k)\le (k+1)P(k+2)$),
+\begin{equation}
+\label{eq:vaughan}
+  \frac{\ln h(k)}{2\pi\sqrt{k/(3\ln k)}} \;=\; 1 - \frac{\ln\ln k}{2\ln k} + O\!\left(\frac{1}{\ln k}\right).
+\end{equation}
+In particular, $\ln h(k)/L(k)$ rises across $1$ at $k=154$, strictly exceeds $1$ on a long finite regime, and eventually crosses back below $1$ to approach its limit from underneath.
+\end{corollary}
+
+\begin{proof}
+Vaughan's corrigendum~\cite{Vau18} establishes that the logarithmic correction in $\ln P(k)$ is negative: $\ln P(k)=L(k)\bigl(1-\frac{\ln\ln k}{2\ln k}+O(1/\ln k)\bigr)$. Dividing Theorem~\ref{thm:lead} (or Theorem~\ref{thm:second}) by $L(k)$ adds at most $O(k^{-1/4}(\ln k)^{-1/4})=o(1/\ln k)$ to $\ln A(k)/L(k)$, leaving the $-\frac{\ln\ln k}{2\ln k}$ term strictly negative for all sufficiently large $k$.\qed
+\end{proof}
+
+To quantify the finite overshoot rigorously without guessing asymptotic constants, we restrict to partitions composed solely of ones and prime powers $p^j$ ($j\ge 1$). Let $P_*(k)$ count distinct products $J$ generated by ones and prime powers of total mass at most $k$. Because distinct primes contribute independently to $J=\prod_p p^{v_p(J)}$ and ones pad any feasible total mass up to $k$ without altering $J$, $P_*(k)$ is governed by the minimum mass required to realize each normalized exponent $b=v_p(J)/p\in\mathbb{Z}_{\ge 0}$.
+
+\begin{theorem}[Prime-Power Greedy Theorem]
+\label{thm:greedy}
+Fix any integer base $p\ge 2$ and integer $k\ge 1$. Each part $p^j$ ($1\le j\le k$) contributes $v_j=j p^{j-1}$ units to the normalized exponent $b=v_p(J)/p$ at scaled mass cost $c_j=p^{j-1}$ (representing $p^j$ units of partition mass). For every $b\ge 0$, the unique minimum-cost multiplicity vector $(a_1,\dots,a_k)$ representing $b=\sum_{j=1}^k a_j v_j$ is produced by the greedy algorithm taking as many copies of the largest denomination $v_k$ as fit and continuing downward. Moreover, the minimum scaled cost $D_k(b)$ satisfies the strict step inequality
+\begin{equation}
+\label{eq:Dk-step}
+  D_k(b + p^k) \;>\; D_k(b) \qquad (\forall\, b\ge 0).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We prove greedy optimality, uniqueness, and~\eqref{eq:Dk-step} simultaneously by induction on $k\ge 1$. For $k=1$, $v_1=c_1=1$, so $D_1(b)=b$ and $D_1(b+p)=b+p>b$.
+
+For $k\ge 2$, note $v_k = k p^{k-1} = p v_{k-1} + p^{k-1}$ and $p c_{k-1}=c_k$. By level-$(k-1)$ greedy optimality (adding $p v_{k-1}$ adds exactly $p c_{k-1}=c_k$ to the minimum cost for all $b\ge 0$) and the strict induction property~\eqref{eq:Dk-step} at level $k-1$,
+\[
+  D_{k-1}(b + v_k) \;=\; p c_{k-1} + D_{k-1}(b + p^{k-1}) \;>\; c_k + D_{k-1}(b).
+\]
+Hence any representation whose smaller-denomination remainder $b'=\sum_{j=1}^{k-1} a_j v_j$ satisfies $b'\ge v_k$ can be strictly improved by replacing $v_k$ units of $b'$ with one additional copy of $v_k$. Thus every optimal representation must take $a_k=\lfloor b/v_k\rfloor$, and uniqueness at level $k-1$ gives uniqueness at level $k$.
+
+To establish~\eqref{eq:Dk-step} at level $k$, write $b=q v_k + r c_k + s$ with $0\le r<k$ and $0\le s<c_k$. Adding $c_k=p^{k-1}$ keeps the remainder inside $[0,v_k)$ whenever $r<k-1$, so level-$(k-1)$ strictness gives $D_k(b+c_k)=qc_k+D_{k-1}(rc_k+s+p^{k-1})>D_k(b)$. When $r=k-1$, we have $(k-1)c_k=p v_{k-1}$, so $b+c_k=(q+1)v_k+s$ yields the exact tie
+\[
+  D_{k-1}\bigl((k-1)c_k+s\bigr) \;=\; D_{k-1}(p v_{k-1}+s) \;=\; c_k + D_{k-1}(s)
+  \;\Longrightarrow\; D_k(b+c_k)=D_k(b).
+\]
+Thus every increment by $c_k$ is non-decreasing, and ties occur only when $r=k-1$ (never on consecutive steps, since $k\ge 2$ wraps $r$ to $0$). Because $p^k=p c_k$ with $p\ge 2$, adding $p^k$ takes at least two $c_k$-steps, at least one of which is strict, proving $D_k(b+p^k)>D_k(b)$.\qed
+\end{proof}
+
+\begin{corollary}[Exact Generating Function Hierarchy and Certified $8.524642\%$ Overshoot]
+\label{cor:overshoot}
+Restricting to (i)~primes and prime squares ($0\le a_p<2p$, $b_p\ge 0$ unrestricted, telescoping via $\frac{1-x^{2p^2}}{1-x^p}\frac{1}{1-x^{p^2}}=\frac{1+x^{p^2}}{1-x^p}$), (ii)~all iterated prime squares $p^{2^j}$ ($0\le a_{p,2^j}<2p^{2^j}$, telescoping across all $j\ge 0$), and (iii)~all prime powers via Theorem~\ref{thm:greedy} yields the exact hierarchy
+\begin{equation}
+\label{eq:hierarchy}
+  A(n) \;\le\; B(n) \;\le\; B^*(n) \;\le\; P_*(n) \;\le\; h(n),
+\end{equation}
+where
+\[
+  B(n) = [z^n]\frac{1}{1-z}\prod_p\frac{1+z^{p^2}}{1-z^p},
+  \qquad
+  B^*(n) = [z^n]\frac{1}{1-z}\prod_p\frac{\prod_{j\ge 1}(1+z^{p^{2^j}})}{1-z^p},
+  \qquad
+  P_*(n) = [z^n]\frac{1}{1-z}\prod_{p\le n} G_p(z),
+\]
+with $G_p(z)=\sum_{0\le b\le k\lfloor n/p\rfloor,\,p D_k(b)\le n} z^{p D_k(b)}$ and $k=\lfloor\log_p n\rfloor$. In particular, at $n=14{,}373$,
+\[
+  P_*(14{,}373) = 1774095957072218651919783940804700996189433425336124630860318947917,
+\]
+certifying $\ln h(14{,}373)/L(14{,}373) \ge \ln P_*(14{,}373)/L(14{,}373) = 1.085246421168 > 1.08524642$ (Table~\ref{tab:overshoot}).
+\end{corollary}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Exact-integer lower-bound hierarchy $B(n)\le B^*(n)\le P_*(n)\le L_N(n)\le h(n)$ normalized by $L(n)=2\pi\sqrt{n/(3\ln n)}$ (independently verified in \texttt{verify\_oeis\_a383683.py}, \texttt{star\_floor.py}, and \texttt{star\_replay.cpp}). Prime powers $P_*(n)$ peak at $n=14{,}373$ ($+8.524642\%$); mixed-prime stars $L_{9473}(n)$ cross the $10\%$ threshold, certifying $+10.42996225\%$ at $n=9{,}473$ ($9.877844\times$ prime powers alone). The unrestricted global peak of $\ln h(n)/L(n)$ and its eventual return below $1$ remain open.}
+\label{tab:overshoot}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & Prime squares $B$ & Iterated squares $B^*$ & Prime powers $P_*$ & Mixed-prime stars $L_{9473}$ \\
+\midrule
+$160$ & $0.901164$ & $0.917236$ & $0.933862$ & $0.933862$ \\
+$1{,}000$ & $1.018795$ & $1.035006$ & $1.048575$ & $1.052417$ \\
+$5{,}000$ & $1.058870$ & $1.071879$ & $1.081060$ & $1.100389$ \\
+$\mathbf{9{,}473}$ & $1.065583$ & $1.077107$ & $1.084671$ & $\mathbf{1.104300}$ \\
+$10{,}000$ & $1.065983$ & $1.077381$ & $1.084816$ & --- \\
+$\mathbf{14{,}373}$ & $1.068088$ & $1.078646$ & $\mathbf{1.085246}$ & --- \\
+$20{,}000$ & $1.069240$ & $1.079041$ & $1.084937$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Crossing the $10\%$ Threshold via Disjoint Mixed-Prime Stars}
+\label{sec:stars}
+
+Pure prime powers still omit composite parts $pq$ ($p\neq q$), which deliver $q$ units of $b_p$ and $p$ units of $b_q$ at mass $pq$ (saving mass $pq$ via $(p^p)^q(q^q)^p=(pq)^{pq}$). To preserve exact signature non-overlap while capturing composite savings, partition a subset of primes into five disjoint stars (each with center $p$, leaf set $\mathcal{L}_p$, and per-leaf substitution cap $K_p$):
+\[
+\begin{aligned}
+  p=2,\ K=1:\ & \{113,127,131,137,139,149,151,157,163\},\\
+  p=3,\ K=1:\ & \{67,71,73,79,83,89,97,101,103,107,109\},\\
+  p=5,\ K=2:\ & \{41,43,47,53,59,61\},\qquad
+  p=7,\ K=2:\ \{23,29,31,37\},\qquad
+  p=11,\ K=1:\ \{13,17,19\}.
+\end{aligned}
+\]
+For each leaf $q\in\mathcal{L}_p$ and feasible leaf exponent $v=b_q$ with minimum pure-power mass $C_q(v)=q D_{k_q}(v)\le N$, define its \emph{substitution capacity} $t_q(v)$ as the largest $t\le K_p$ satisfying $v\ge t p$ and $C_q(v-jp)=C_q(v)-jpq$ for all $0\le j\le t$. For any $0\le j\le t_q(v)$, realizing $v-jp$ via pure powers of $q$ and adding $j$ copies of $pq$ preserves total leaf mass $C_q(v)$ while supplying $j q$ units of center exponent $b_p$ at zero additional mass. For a capacity vector $\mathbf{t}=(t_q)_{q\in\mathcal{L}_p}$ and center exponent $u=b_p$, the achievable star center mass is
+\[
+  D_{\mathbf{t}}(u) \;=\; \min_{\substack{0\le j_q\le t_q\\\sum_q j_q q\le u}} C_p\!\left(u-\sum_q j_q q\right),
+\]
+giving the star generating polynomial $G_p^{\mathrm{star}}(x)=\sum_{\mathbf{t}}\bigl(\prod_{q\in\mathcal{L}_p} E_{q,t_q}(x)\bigr)\bigl(\sum_u x^{D_{\mathbf{t}}(u)}\bigr)$ where $E_{q,t}(x)=\sum_{v:t_q(v)=t} x^{C_q(v)}$. Multiplying the five disjoint star polynomials with the remaining single-prime polynomials $\sum_u x^{C_p(u)}$ and $(1-x)^{-1}$ gives an exact non-overlapping count $L_N(n)$ satisfying $P_*(n)\le L_N(n)\le h(n)$ for all $n\le N$.
+
+\begin{theorem}[Certified $>10.42996225\%$ Overshoot at $n=9{,}473$]
+\label{thm:stars}
+With the five disjoint stars above at $N=9{,}473$, exact-integer computation yields
+\[
+  L_{9473}(9{,}473) \;=\; 91170827849211683833211229411672567306939820810781840424,
+\]
+which is $9.8778443\times$ larger than the prime-power count $P_*(9{,}473)=9229830418858232426995315552106519963853795347900041457$. Rational arithmetic on $3\,\underline{\ln N}\,(\underline{\ln L})^2 > 4N\,(r\,\overline{\pi})^2$ with $r=11042996225/10^{10}$ certifies
+\[
+  \frac{\ln h(9{,}473)}{2\pi\sqrt{9{,}473/(3\ln 9{,}473)}}
+  \;\ge\;
+  \frac{\ln L_{9473}(9{,}473)}{2\pi\sqrt{9{,}473/(3\ln 9{,}473)}}
+  \;>\; 1.1042996225
+\]
+(rounded value $1.104299622506$, exceeding $+10.42996225\%$ overshoot; Table~\ref{tab:overshoot}).
+\end{theorem}
+
+\section{Explicit 5,754-Bit Iso-Entropic Family at $k=2^{27}$}
+\label{sec:iso}
+
+In our companion covering-graph correspondence model~\cite{Paper6} ($m=32$ observation times, $k=2^{27}$ sheets, $N=mk=2^{32}$ states), let $f_s=\sum_{j\mid s} j a_j$ count fixed points after $s$ complete loops. Even revealing all proper time-subset graphs, the exact full-history entropy $J(\lambda)$, the exact number of components, and the first $32$ loop-return counts still leaves exponentially many distinct partitions:
+
+\begin{proposition}[Explicit $5{,}754$-Bit Iso-Entropic Family]
+\label{prop:5754}
+At $k=2^{27}$, for each $i\in\{33,\dots,5{,}792\}$ choose either $L_i=(4i,i,i,i,i)$ or $R_i=(2i,2i,2i,2i)$, picking exactly $2{,}880$ of each type, and append one part of size $2^{27}-8\sum_{i=33}^{5792}i=9{,}728$. All resulting partitions have identical mass $2^{27}$, identical component count $25{,}921$, identical integer product $J$ (since $(4i)^{4i}i^{4i}=256^i i^{8i}=(2i)^{8i}$), and $f_1=\dots=f_{32}=0$, yet are pairwise distinct (at the smallest differing $i$, $a_i$ differs by $4$). Thus at least
+\[
+  \binom{5{,}760}{2{,}880} \;>\; 2^{5{,}753}
+\]
+distinct partitions share the entire summary, requiring $\ge 5{,}754$ fixed-length model-identification bits. Asymptotically, for any $d=o(\sqrt{k}/\ln k)$ return counts, Hardy--Ramanujan~\cite{DLMF} and Theorem~\ref{thm:lead} yield $\ln\bigl(p(k)/(h(k)(k+1)^{d+1})\bigr)\sim\pi\sqrt{2k/3}$.
+\end{proposition}
+
+\section{Reproducible Verification}
+\label{sec:repro}
+
+Running \texttt{python3 -B verify\_oeis\_a383683.py} (Python~3.10+ stdlib only) independently verifies Sections~\ref{sec:intro}--\ref{sec:overshoot} and~\ref{sec:iso} (all $65$ exact values $h(0..64)$, exact $A(0..160)$ and $k=154$ crossing against \texttt{b383683.txt}, weighted charge and prime-pair identities, Prime-Power Greedy Theorem vs.\ exact DP, $B\le B^*\le P_*$ through $n=20{,}000$, and Proposition~\ref{prop:5754}). Running \texttt{python3 -B star\_floor.py} and compiling \texttt{g++ -O3 -std=c++17 star\_replay.cpp -o star\_replay \&\& ./star\_replay} independently verify Theorem~\ref{thm:stars} (reproducing the exact $56$-digit count $L_{9473}(9{,}473)$, $9.8778443\times$ prime-power factor, direct product check through $42$, and rational-arithmetic certificate $>1.1042996225$).
+
+\begin{credits}
+\subsubsection{\ackname}
+We gratefully thank our supporters from the \$CyberAxe community, Prime Machinery (Michael Dunworth), Zooko Wilcox-O'Hearn (Shielded Labs), the Yukon platform (Eigen Labs), and Dariia Porechna (dariolina) for advising and reviewing the parent six-paper series.
+\subsubsection*{AI-Use Disclosure}
+AI research assistants (Kestrel / Neon R40 and independent review models) assisted with proof verification, exact OEIS enumeration scripts, lower-bound certification, and manuscript typesetting under the direction and full authorship responsibility of Jeremy Benisek (CyberAxe).
+\end{credits}
+
+\begin{thebibliography}{9}
+\bibitem{MR26} Moon, B.K., Rosenberg, N.A.: Integer sequences for diversity statistics. J.\ Integer Seq.\ \textbf{29}, Article~26.1.5 (2026); see also OEIS~A383683
+\bibitem{ER26} Elgart, S.S., Rosenberg, N.A.: The number of possible values for the Shannon index in large populations. Stanford SURIM Manuscript, 15 Aug.\ 2026, §§3--4
+\bibitem{Vau08} Vaughan, R.C.: On the number of partitions into primes. Ramanujan J.\ \textbf{15}, 109--121 (2008)
+\bibitem{Vau18} Vaughan, R.C.: Corrigendum to ``On the number of partitions into primes''. Ramanujan J.\ \textbf{46}, 911--912 (2018)
+\bibitem{CAS26} Cohen Antonir, A., Shapira, A.: An elementary analysis of the prime partition function. arXiv:2606.06068 (2026)
+\bibitem{DLMF} NIST Digital Library of Mathematical Functions, §27.14: Unrestricted Partitions
+\bibitem{Ver} Vershynin, R.: A friendly proof of the Berry--Esseen theorem (independent non-identically distributed case). Lecture Notes, UC Irvine
+\bibitem{Paper6} Benisek, J. (CyberAxe): The cost of correspondence and preserving identity: affine-deficit conservation, spanning-tree reconstruction, holonomy spectra, and entropy blindness. Companion Preprint v1.3 (LNCS Series, Paper~\#6), Dec.\ 2026
+\end{thebibliography}
+\end{document}

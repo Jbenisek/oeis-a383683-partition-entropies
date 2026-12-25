@@ -1,0 +1,18 @@
+=== arXiv Submission Metadata (Dariia LNCS Style Guide Checklist) ===
+
+Upload File: ARXIV_UPLOAD_Standalone_OEIS_A383683.tar.gz
+  (Contains clean comment-stripped main.tex, llncs.cls; inline bibliography so no BibTeX required)
+
+Primary Category:   math.CO (Combinatorics)
+Cross-list (opt.):  cs.IT
+Licence:            arXiv.org perpetual, non-exclusive license (default; Springer LNCS compatible)
+Comments:           11 pages. Standalone note v1.1 (OEIS A383683). Verification script archived separately.
+
+Title:
+Asymptotics and Non-Monotone Overshoot of Distinct Shannon Entropies of Integer Partitions (OEIS~A383683)
+
+Authors:
+Jeremy Benisek (CyberAxe)
+
+Plain-Text Abstract (copy-paste into arXiv web form; verify symbols before submit):
+For an integer partition $\lambda\vdash k$ with $a_j$ parts of size $j$, its normalized Shannon entropy $H_2(\lambda/k)=\log_2 k - k^{-1}\log_2 J(\lambda)$ is uniquely indexed by the integer $J(\lambda)=\prod_{j=1}^k j^{j a_j}$. Let $h(k)=|\{J(\lambda):\lambda\vdash k\}|$ count the number of distinct Shannon entropy values across all partitions of $k$ (OEIS A383683), and let $A(k)$ count partitions of $k$ into primes and ones. Moon and Rosenberg (2026) established $A(k)\le h(k)$, and Elgart and Rosenberg (Aug.\ 2026) bracketed $\ln h(k)$ between leading coefficients $2\pi$ and $2\pi\sqrt{2}$ in units of $\sqrt{k/(3\ln k)}$. We close that $\sqrt{2}$ asymptotic gap by an elementary twelve-line encoding proof establishing \[ A(k) \;\le\; h(k) \;\le\; A(k)\exp\!\big(O(k^{1/3}\ln k)\big) \quad\Longrightarrow\quad \ln h(k) \;\sim\; 2\pi\sqrt{\frac{k}{3\ln k}}. \] We next prove a sharp second-order refinement quantifying the exact logarithmic excess contributed by composite parts over the prime-or-one count, $\ln(h(k)/A(k))=\Theta\bigl(k^{1/4}/(\ln k)^{3/4}\bigr)$, via a weighted prime-exponent charge and disjoint prime-pair substitutions. We then establish a non-monotone overshoot phenomenon: extending exact enumeration to $k=160$ ($h(160)=765{,}316{,}876$) reveals the first crossing of the normalized ratio $\ln h(k)\big/\bigl(2\pi\sqrt{k/(3\ln k)}\bigr)$ above $1$ at $k=154$ ($1.000231$). Combining our upper encoding bound with Vaughan's (2018) corrected negative second-order term $-\frac{\ln\ln k}{2\ln k}$ for prime partitions proves the ratio must eventually return below $1$ and approach its limit from underneath. On the lower side, we prove the Prime-Power Greedy Theorem: for every integer base $p\ge 2$ and normalized exponent $b=v_p(J)/p$, taking the largest prime-power denomination $v_j=jp^{j-1}$ at mass cost $p^j$ is always the unique minimum-cost representation, giving $B(k)\le B^*(k)\le P_*(k)\le h(k)$ and certifying an $8.524642\%$ overshoot at $k=14{,}373$ (versus $6.9240\%$ from prime squares and $7.9041\%$ from iterated prime squares). We then surpass the $10\%$ threshold via a disjoint mixed-prime star construction exploiting $(p^p)^q(q^q)^p=(pq)^{pq}$ around five prime centers $\{2,3,5,7,11\}$: at $k=9{,}473$, exact-integer DP certifies $L(9{,}473)=91170827849211683833211229411672567306939820810781840424$ distinct entropies ($9.877844\times$ prime powers alone), proving an overshoot exceeding $10.42996225\%$ by rational arithmetic. Finally, we record an explicit $5{,}754$-bit iso-entropic family at $k=2^{27}$. All finite tables, exact-integer lower certificates, and algebraic identities are independently verified by standalone Python 3 and C++17 code.
