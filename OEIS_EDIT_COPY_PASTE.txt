@@ -6,9 +6,10 @@ Name, Data (through a(50)), Offset, Example, Keyword, Author: leave as they are.
 For a partition P of n with m_j parts of size j, S(P) is determined by the integer J(P) = Product_{j>=1} j^(j*m_j); a(n) is the number of distinct values of J(P) over all partitions P of n. - _Jeremy Benisek_, Dec 25 2026
 log(a(n)) ~ 2*Pi*sqrt(n/(3*log(n))) (proved; see the Benisek link). The lower-bound partitions into primes and ones, A000607(n), give log(a(n)/A000607(n)) = Theta(n^(1/4)/(log n)^(3/4)) (proved; same link). - _Jeremy Benisek_, Dec 25 2026
 The ratio log(a(n)) / (2*Pi*sqrt(n/(3*log(n)))) is not monotone: it first exceeds 1 at n = 154 (a(160) = 765316876), from exact enumeration to n = 160. - _Jeremy Benisek_, Dec 25 2026
+Exact enumeration extended to n = 300 (a(300) = 1307434567734, dual-verified to n = 241 across prime cutoffs 7 and 11): the ratio exceeds 1.06 at n = 299 and a(n) first exceeds 10^12 at n = 295. - _Jeremy Benisek_, Dec 25 2026
 
 ================ LINKS (append these lines) ================
-Jeremy Benisek, <a href="/A383683/b383683.txt">Table of n, a(n) for n = 0..90</a>
+Jeremy Benisek, <a href="/A383683/b383683.txt">Table of n, a(n) for n = 0..300</a>
 Jeremy Benisek, <a href="https://github.com/Jbenisek/oeis-a383683-partition-entropies">Asymptotics and Non-Monotone Overshoot of Distinct Shannon Entropies of Integer Partitions (OEIS A383683)</a>, standalone note v1.1, Dec 2026 (PDF, LaTeX source and an exact Python enumerator).
 (when the b-file is uploaded through "I want to upload a supporting file", use the name b383683.txt; if Kestrel's exact table to n = 160 arrives, change "0..90" to "0..160")
 

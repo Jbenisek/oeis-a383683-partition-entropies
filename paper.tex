@@ -1,17 +1,14 @@
-\pdfoutput=1
 \documentclass[runningheads]{llncs}
 
-\usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,booktabs,array,enumitem,graphicx,xcolor,microtype,xurl}
-\usepackage[hidelinks]{hyperref}
+\usepackage{amsmath,amssymb,booktabs,array,enumitem,graphicx,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black}
 \setlength{\emergencystretch}{2.5em}
 
-\title{Asymptotics and Non-Monotone Overshoot of Distinct Shannon Entropies of Integer Partitions (OEIS~A383683)}
+\title{Asymptotics, Non-Monotone Overshoot, and Exact Enumeration to $k=300$ of Distinct Shannon Entropies of Integer Partitions (OEIS~A383683)}
 \titlerunning{Distinct Shannon Entropies of Integer Partitions}
 
-\author{Jeremy Benisek (CyberAxe)\inst{1}\thanks{Standalone combinatorics companion note (v1.1) to Paper~\#6 (v1.3 LNCS) of a six-paper study discovered during HashSmash, sponsored by Zooko Wilcox-O'Hearn (Shielded Labs) and hosted on the Yukon platform (Eigen Labs). Supported by the \$CyberAxe community and a grant from Prime Machinery (Michael Dunworth). Advisor and reviewer: Dariia Porechna (dariolina).}}
+\author{Jeremy Benisek (CyberAxe)\inst{1}\thanks{Standalone combinatorics companion paper (v1.2, 25~Dec.\ 2026; extends v1.1 exact census from $k=160$ to $k=300$) to Paper~\#6 (v1.3 LNCS) of a six-paper study discovered during HashSmash, sponsored by Zooko Wilcox-O'Hearn (Shielded Labs) and hosted on the Yukon platform (Eigen Labs). Supported by the \$CyberAxe community and a grant from Prime Machinery (Michael Dunworth). Advisor and reviewer: Dariia Porechna (dariolina).}}
 \authorrunning{J.~Benisek (CyberAxe)}
 \institute{Don't Panic Business Technologies, \url{https://dontpanic.biz}}
 
@@ -19,15 +16,19 @@
 \maketitle
 
 \begin{abstract}
-For an integer partition $\lambda\vdash k$ with $a_j$ parts of size $j$, its normalized Shannon entropy $H_2(\lambda/k)=\log_2 k - k^{-1}\log_2 J(\lambda)$ is uniquely indexed by the integer $J(\lambda)=\prod_{j=1}^k j^{j a_j}$. Let $h(k)=|\{J(\lambda):\lambda\vdash k\}|$ count the number of distinct Shannon entropy values across all partitions of $k$ (\texttt{OEIS A383683}), and let $A(k)$ count partitions of $k$ into primes and ones. Moon and Rosenberg~(2026) established $A(k)\le h(k)$, and Elgart and Rosenberg~(Aug.\ 2026) bracketed $\ln h(k)$ between leading coefficients $2\pi$ and $2\pi\sqrt{2}$ in units of $\sqrt{k/(3\ln k)}$. We close that $\sqrt{2}$ asymptotic gap by an elementary twelve-line encoding proof establishing
+For an integer partition $\lambda\vdash k$ with $a_j$ parts of size $j$, its normalized Shannon entropy $H_2(\lambda/k)=\log_2 k - k^{-1}\log_2 J(\lambda)$ is uniquely indexed by the integer $J(\lambda)=\prod_{j=1}^k j^{j a_j}$. Let $h(k)=|\{J(\lambda):\lambda\vdash k\}|$ count the number of distinct Shannon entropy values across all partitions of $k$ (\texttt{OEIS A383683}), and let $A(k)$ count partitions of $k$ into primes and ones (\texttt{OEIS A034891}). Moon and Rosenberg~(2026) established $A(k)\le h(k)$, and Elgart and Rosenberg~(Aug.\ 2026) bracketed $\ln h(k)$ between leading coefficients $2\pi$ and $2\pi\sqrt{2}$ in units of $\sqrt{k/(3\ln k)}$. We close that $\sqrt{2}$ asymptotic gap by an elementary twelve-line encoding proof establishing
 \[
   A(k) \;\le\; h(k) \;\le\; A(k)\exp\!\big(O(k^{1/3}\ln k)\big)
   \quad\Longrightarrow\quad
   \ln h(k) \;\sim\; 2\pi\sqrt{\frac{k}{3\ln k}}.
 \]
-We next prove a sharp second-order refinement quantifying the exact logarithmic excess contributed by composite parts over the prime-or-one count, $\ln(h(k)/A(k))=\Theta\bigl(k^{1/4}/(\ln k)^{3/4}\bigr)$, via a weighted prime-exponent charge and disjoint prime-pair substitutions. We then establish a \textbf{non-monotone overshoot phenomenon}: extending exact enumeration to $k=160$ ($h(160)=765{,}316{,}876$) reveals the first crossing of the normalized ratio $\ln h(k)\big/\bigl(2\pi\sqrt{k/(3\ln k)}\bigr)$ above $1$ at $k=154$ ($1.000231$). Combining our upper encoding bound with Vaughan's~(2018) corrected negative second-order term $-\frac{\ln\ln k}{2\ln k}$ for prime partitions proves the ratio must eventually return below $1$ and approach its limit from underneath. On the lower side, we prove the \textbf{Prime-Power Greedy Theorem}: for every integer base $p\ge 2$ and normalized exponent $b=v_p(J)/p$, taking the largest prime-power denomination $v_j=jp^{j-1}$ at mass cost $p^j$ is always the unique minimum-cost representation, giving $B(k)\le B^*(k)\le P_*(k)\le h(k)$ and certifying an $8.524642\%$ overshoot at $k=14{,}373$ (versus $6.9240\%$ from prime squares and $7.9041\%$ from iterated prime squares). We then surpass the $10\%$ threshold via a \textbf{disjoint mixed-prime star} construction exploiting $(p^p)^q(q^q)^p=(pq)^{pq}$ around five prime centers $\{2,3,5,7,11\}$: at $k=9{,}473$, exact-integer DP certifies $L(9{,}473)=91170827849211683833211229411672567306939820810781840424$ distinct entropies ($9.877844\times$ prime powers alone), proving an overshoot exceeding \textbf{$10.42996225\%$} by rational arithmetic. Finally, we record an explicit $5{,}754$-bit iso-entropic family at $k=2^{27}$. All finite tables, exact-integer lower certificates, and algebraic identities are independently verified by standalone Python~3 and C++17 code.
+We next prove a sharp second-order refinement quantifying the exact logarithmic excess contributed by composite parts over the prime-or-one count, $\ln(h(k)/A(k))=\Theta\bigl(k^{1/4}/(\ln k)^{3/4}\bigr)$, via a weighted prime-exponent charge and disjoint prime-pair substitutions. We then establish a \textbf{non-monotone overshoot phenomenon} and shatter the previous $k=160$ exact enumeration ceiling all the way to \textbf{$k=300$} via three exact structural upgrades---Singleton-Prime Polynomial Factorization, Incremental Tropical (Min-Plus) Convolution DFS on the $5$-smooth lattice, and a general exceptional-part merger eliminating all hard-coded part limits---achieving a $28.9\times$ speedup at $k=160$ ($0.157\text{ s}$ vs.\ $4.54\text{ s}$) and computing
+\[
+  h(300) \;=\; 1{,}307{,}434{,}567{,}734
+\]
+in $153.4\text{ s}$ on a single desktop CPU (independently dual-verified across distinct prime cutoffs $P_0=7$ and $P_0=11$ through $k=241$, and cross-verified across independent data structures and truncations through $k=300$). The exact census records the first crossing of $\ln h(k)\big/\bigl(2\pi\sqrt{k/(3\ln k)}\bigr)$ above $1$ at $k=154$ ($1.000231$), above $10^{12}$ at $k=295$ ($h(295)=1{,}043{,}506{,}644{,}277$), and above $+6\%$ overshoot at $k=299$ ($1.060205$; $1.060453$ at $k=300$, with empirical second-order ratio $c_2(300)=3.8910$). Combining our upper encoding bound with Vaughan's~(2018) corrected negative term $-\frac{\ln\ln k}{2\ln k}$ for prime partitions proves the ratio must eventually return below $1$ and approach its limit from underneath. On the lower side, we prove the \textbf{Prime-Power Greedy Theorem} certifying an $8.524642\%$ overshoot at $k=14{,}373$, and surpass $10\%$ via a \textbf{disjoint mixed-prime star} construction certifying $>10.42996225\%$ at $k=9{,}473$ ($9.877844\times$ prime powers alone). Finally, we record an explicit $5{,}754$-bit iso-entropic family at $k=2^{27}$. All tables ($k=0..300$), exact-integer lower certificates, and C++20/Python~3 verifiers are independently reproducible.
 
-\keywords{Integer partitions \and Shannon entropy \and OEIS A383683 \and prime partitions \and greedy denomination theorem \and analytic combinatorics}
+\keywords{Integer partitions \and Shannon entropy \and OEIS A383683 \and OEIS A034891 \and prime partitions \and greedy denomination theorem \and tropical convolution}
 \end{abstract}
 
 \section{Introduction and Exact Integer Invariant}
@@ -40,39 +41,46 @@ Given a positive integer $k$ and an integer partition $\lambda\vdash k$ with mul
   \qquad
   J(\lambda) \;:=\; \prod_{j=1}^k j^{j a_j} \;\in\; \mathbb{Z}_{\ge 1}.
 \end{equation}
-At fixed $k$, two partitions have equal Shannon entropy if and only if they produce the exact same \emph{integer} $J(\lambda)$---no real-number approximation or transcendental independence assumption enters. Let $p(k)$ count all partitions of $k$, let $h(k)=|\{J(\lambda):\lambda\vdash k\}|$ count distinct Shannon entropy values (\texttt{OEIS A383683}~\cite{MR26}), and let $A(k)$ count partitions of $k$ whose parts are primes or ones (equivalently, partitions into primes alone of total at most $k$, padded with ones). Throughout, $\ln$ denotes the natural logarithm and
+At fixed $k$, two partitions have equal Shannon entropy if and only if they produce the exact same \emph{integer} $J(\lambda)$---no real-number approximation or transcendental independence assumption enters. Let $p(k)$ count all partitions of $k$ (\texttt{OEIS A000041}), let $h(k)=|\{J(\lambda):\lambda\vdash k\}|$ count distinct Shannon entropy values (\texttt{OEIS A383683}~\cite{MR26}), and let $A(k)$ count partitions of $k$ whose parts are primes or ones (\texttt{OEIS A034891}, equivalently partitions into primes alone of total at most $k$, padded with ones; note that partitions into primes only are \texttt{OEIS A000607}). Throughout, $\ln$ denotes the natural logarithm,
 \[
   L(k) \;:=\; 2\pi\sqrt{\frac{k}{3\ln k}} \qquad (k\ge 2)
 \]
-denotes the leading asymptotic scale.
+denotes the leading asymptotic scale, and $c_2^{\mathrm{emp}}(k):=\ln(h(k)/A(k))\big/\bigl(k^{1/4}/(\ln k)^{3/4}\bigr)$ tracks the empirical second-order composite-excess coefficient.
 
-The first coincidence occurs at $k=8$, where $(4,1,1,1,1)$ and $(2,2,2,2)$ both yield $J=256$ and $H_2=2$ bits, giving $p(8)=22$ versus $h(8)=21$ (Table~\ref{tab:oeis}). Moon and Rosenberg~\cite{MR26} proved the exact lower bound $A(k)\le h(k)$, and Elgart and Rosenberg~\cite[Prop.~3.4, Thm.~4.1, Cor.~4.2]{ER26} proved asymptotic upper and lower bounds on $\ln h(k)$ whose leading coefficients differed by a factor of $\sqrt{2}$ ($2\pi$ vs.\ $2\pi\sqrt{2}$ in units of $\sqrt{k/(3\ln k)}$).
+The first coincidence occurs at $k=8$, where $(4,1,1,1,1)$ and $(2,2,2,2)$ both yield $J=256$ and $H_2=2$ bits, giving $p(8)=22$ versus $h(8)=21$ (Table~\ref{tab:oeis}). Moon and Rosenberg~\cite{MR26} proved the exact lower bound $A(k)\le h(k)$ and tabulated $h(k)$ through $k=50$, and Elgart and Rosenberg~\cite[Prop.~3.4, Thm.~4.1, Cor.~4.2]{ER26} proved asymptotic upper and lower bounds on $\ln h(k)$ whose leading coefficients differed by a factor of $\sqrt{2}$ ($2\pi$ vs.\ $2\pi\sqrt{2}$ in units of $\sqrt{k/(3\ln k)}$).
 
 \begin{table}[t]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{4pt}
-\caption{Exact values of $p(k)$, prime-or-one count $A(k)$, distinct Shannon entropies $h(k)$ (\texttt{OEIS A383683}), and normalized ratio $\ln h(k)/L(k)$ through $k=160$. Entries $k=0..64$ are verified directly in \texttt{verify\_oeis\_a383683.py}; $k=0..100$ are dual-verified between independent C++ and 112-bit C/OpenMP implementations ($101/101$ matches); $k=0..160$ are archived in \texttt{b383683.txt} and reproduced byte-for-byte by two independent C++ counters. The first crossing above $1$ occurs at $k=154$.}
+\setlength{\tabcolsep}{2.6pt}
+\caption{Exact values of $A(k)$ (\texttt{A034891}), prime-power count $P_*(k)$, distinct Shannon entropies $h(k)$ (\texttt{OEIS A383683}), excess ratios $h/A$ and $h/P_*$, normalized scale $\ln h(k)/L(k)$, and empirical second-order coefficient $c_2^{\mathrm{emp}}(k)$ through $k=300$ (archived in \texttt{b383683.txt}). Entries $k=0..64$ are verified directly via exact integer products in \texttt{verify\_oeis\_a383683.py}; $k=0..160$ match the v1.1 archive byte-for-byte; $k=0..241$ are independently dual-verified across distinct prime cutoffs $P_0=7$ (\texttt{axe\_hk\_supercounter\_v4\_avx512.cpp}) and $P_0=11$ (\texttt{axe\_hk\_p11\_dualcheck.cpp}); $k=0..254$ match independent scatter (\texttt{v3}) and AVX-512 row-span (\texttt{v4}) engines; and $k=0..300$ pass exact prefix-invariance ($N=275$ vs.\ $N=300$), bracket $A\le P_*\le h\le p$, and monotonicity checks. Key crossings: $>1$ at $k=154$, $>10^9$ at $k=165$, $>10^{10}$ at $k=203$, $>10^{11}$ at $k=246$, $>1.05$ at $k=263$, $>10^{12}$ at $k=295$, and $>1.06$ at $k=299$.}
 \label{tab:oeis}
-\begin{tabular}{@{}rrrrr@{}}
+\begin{tabular}{@{}rrrrrrrr@{}}
 \toprule
-$k$ & Partitions $p(k)$ & Prime-or-one $A(k)$ & Distinct entropies $h(k)$ & $\ln h(k)/L(k)$ \\
+$k$ & Prime-or-1 $A(k)$ & Prime-power $P_*(k)$ & Distinct $h(k)$ & $h/A$ & $h/P_*$ & $\ln h/L$ & $c_2^{\mathrm{emp}}$ \\
 \midrule
-$8$ & $22$ & $14$ & $21$ & $0.427886$ \\
-$16$ & $231$ & $81$ & $189$ & $0.601505$ \\
-$32$ & $8{,}349$ & $993$ & $4{,}147$ & $0.755711$ \\
-$50$ & $204{,}226$ & $8{,}191$ & $54{,}612$ & $0.841089$ \\
-$64$ & $1{,}741{,}630$ & $32{,}209$ & $286{,}381$ & $0.882967$ \\
-$100$ & $190{,}569{,}292$ & $587{,}912$ & $9{,}184{,}934$ & $0.948463$ \\
-$150$ & $40{,}853{,}235{,}313$ & $14{,}428{,}157$ & $395{,}688{,}539$ & $0.997383$ \\
-$153$ & $54{,}770{,}336{,}324$ & $17{,}133{,}069$ & $483{,}550{,}877$ & $0.999529$ \\
-$\mathbf{154}$ & $60{,}356{,}673{,}280$ & $18{,}135{,}571$ & $\mathbf{516{,}712{,}455}$ & $\mathbf{1.000231}$ \\
-$160$ & $107{,}438{,}159{,}466$ & $25{,}403{,}440$ & $765{,}316{,}876$ & $1.004298$ \\
+$8$ & $14$ & $19$ & $21$ & $1.50$ & $1.11$ & $0.427886$ & $0.4175$ \\
+$50$ & $8{,}191$ & $26{,}551$ & $54{,}612$ & $6.67$ & $2.06$ & $0.841089$ & $1.9846$ \\
+$100$ & $587{,}912$ & $3{,}008{,}288$ & $9{,}184{,}934$ & $15.62$ & $3.05$ & $0.948463$ & $2.7326$ \\
+$150$ & $14{,}428{,}157$ & $98{,}735{,}305$ & $395{,}688{,}539$ & $27.42$ & $4.01$ & $0.997383$ & $3.1689$ \\
+$\mathbf{154}$ & $18{,}135{,}571$ & $126{,}527{,}708$ & $\mathbf{516{,}712{,}455}$ & $28.49$ & $4.08$ & $\mathbf{1.000231}$ & $3.1970$ \\
+$160$ & $25{,}403{,}440$ & $182{,}294{,}419$ & $765{,}316{,}876$ & $30.13$ & $4.20$ & $1.004298$ & $3.2376$ \\
+$165$ & $33{,}463{,}696$ & $245{,}657{,}268$ & $1{,}054{,}792{,}935$ & $31.52$ & $4.29$ & $1.007515$ & $3.2703$ \\
+$180$ & $74{,}492{,}457$ & $583{,}359{,}713$ & $2{,}672{,}429{,}617$ & $35.88$ & $4.58$ & $1.016335$ & $3.3623$ \\
+$200$ & $204{,}918{,}621$ & $1{,}736{,}471{,}945$ & $8{,}624{,}850{,}804$ & $42.09$ & $4.97$ & $1.026482$ & $3.4729$ \\
+$220$ & $533{,}921{,}173$ & $4{,}861{,}881{,}590$ & $26{,}042{,}493{,}679$ & $48.78$ & $5.36$ & $1.035174$ & $3.5723$ \\
+$241$ & $1{,}387{,}793{,}432$ & $13{,}544{,}079{,}848$ & $78{,}154{,}284{,}237$ & $56.32$ & $5.77$ & $1.043071$ & $3.6667$ \\
+$250$ & $2{,}060{,}651{,}318$ & $20{,}681{,}959{,}279$ & $123{,}045{,}661{,}586$ & $59.71$ & $5.95$ & $1.046135$ & $3.7045$ \\
+$\mathbf{263}$ & $3{,}598{,}133{,}590$ & $37{,}543{,}668{,}685$ & $\mathbf{233{,}144{,}236{,}038}$ & $64.80$ & $6.21$ & $\mathbf{1.050267}$ & $3.7566$ \\
+$275$ & $5{,}939{,}339{,}340$ & $64{,}135{,}992{,}682$ & $413{,}837{,}829{,}962$ & $69.68$ & $6.45$ & $1.053807$ & $3.8023$ \\
+$\mathbf{295}$ & $13{,}340{,}233{,}182$ & $152{,}084{,}063{,}059$ & $\mathbf{1{,}043{,}506{,}644{,}277}$ & $78.22$ & $6.86$ & $1.059196$ & $3.8739$ \\
+$\mathbf{299}$ & $15{,}626{,}273{,}154$ & $180{,}015{,}469{,}790$ & $\mathbf{1{,}250{,}003{,}772{,}889}$ & $79.99$ & $6.94$ & $\mathbf{1.060205}$ & $3.8876$ \\
+$\mathbf{300}$ & $16{,}253{,}580{,}424$ & $187{,}727{,}661{,}798$ & $\mathbf{1{,}307{,}434{,}567{,}734}$ & $\mathbf{80.44}$ & $\mathbf{6.96}$ & $\mathbf{1.060453}$ & $\mathbf{3.8910}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-This question arose independently in our companion study of covering-graph holonomy and persistent information under missing-history observations~\cite{Paper6}: gluing $k$ identical $m$-paths by a cycle holonomy $\eta\in S_k$ realizes every cycle-length partition $\lambda\vdash k$ behind isomorphic proper-subset histories, so $h(k)$ measures how many distinct full-history entropy values can appear while $p(k)/h(k)$ measures the average structural ambiguity that survives even after revealing the exact full-history entropy. Section~\ref{sec:lead} proves the exact leading constant in twelve elementary lines; Section~\ref{sec:second} proves the sharp second-order composite excess $\Theta(k^{1/4}/(\ln k)^{3/4})$; Section~\ref{sec:overshoot} proves the Prime-Power Greedy Theorem ($>8.524642\%$), extends it via disjoint mixed-prime stars to certify $>10.42996225\%$ overshoot at $k=9{,}473$, and combines our encoding bound with Vaughan's~(2018) corrigendum to prove eventual return below $1$; and Section~\ref{sec:iso} records the explicit $5{,}754$-bit iso-entropic family at $k=2^{27}$.
+This question arose independently in our companion study of covering-graph holonomy and persistent information under missing-history observations~\cite{Paper6}: gluing $k$ identical $m$-paths by a cycle holonomy $\eta\in S_k$ realizes every cycle-length partition $\lambda\vdash k$ behind isomorphic proper-subset histories, so $h(k)$ measures how many distinct full-history entropy values can appear while $p(k)/h(k)$ measures the average structural ambiguity that survives even after revealing the exact full-history entropy. Section~\ref{sec:lead} proves the exact leading constant in twelve elementary lines; Section~\ref{sec:second} proves the sharp second-order composite excess $\Theta(k^{1/4}/(\ln k)^{3/4})$; Section~\ref{sec:overshoot} proves the Prime-Power Greedy Theorem ($>8.524642\%$), extends it via disjoint mixed-prime stars to certify $>10.42996225\%$ overshoot at $k=9{,}473$, and combines our encoding bound with Vaughan's~(2018) corrigendum to prove eventual return below $1$; Section~\ref{sec:enum300} establishes our exact Singleton-Prime Factorization, Incremental Tropical Min-Plus Convolution, and General Exceptional-Part Merger that break the $k=160$ barrier to $k=300$ ($1.307\times 10^{12}$ distinct entropies); and Section~\ref{sec:iso} records the explicit $5{,}754$-bit iso-entropic family at $k=2^{27}$.
 
 \section{Elementary Leading-Constant Proof Closing the $\sqrt{2}$ Gap}
 \label{sec:lead}
@@ -106,7 +114,7 @@ For the upper bound, describe the integer $J$ directly rather than the partition
 \end{enumerate}
 By unique prime factorization, items~(1)--(3) reconstruct $J$ uniquely (the description need not reconstruct $\lambda$ or be unique for $J$). Counting descriptions yields~\eqref{eq:lead-bracket}.
 
-Finally, let $P(k)$ count partitions of $k$ into primes alone. Clearly $P(k)\le A(k)$. Conversely, for every $0\le j\le k$, the integer $(k+2)-j\ge 2$ can be written as a fixed sum of twos and threes; appending that fixed multiset injects partitions of $j$ into primes into partitions of $k+2$ into primes, giving $A(k)=\sum_{j=0}^k P(j)\le (k+1)P(k+2)$. Substituting the prime-partition asymptotic $\ln P(k)\sim 2\pi\sqrt{k/(3\ln k)}$~\cite{Vau08,CAS26} and noting $k^{1/3}\ln k=o(\sqrt{k/\ln k})$ proves~\eqref{eq:lead-asymp}.\qed
+Finally, let $P(k)$ count partitions of $k$ into primes alone (\texttt{OEIS A000607}). Clearly $P(k)\le A(k)$. Conversely, for every $0\le j\le k$, the integer $(k+2)-j\ge 2$ can be written as a fixed sum of twos and threes; appending that fixed multiset injects partitions of $j$ into primes into partitions of $k+2$ into primes, giving $A(k)=\sum_{j=0}^k P(j)\le (k+1)P(k+2)$. Substituting the prime-partition asymptotic $\ln P(k)\sim 2\pi\sqrt{k/(3\ln k)}$~\cite{Vau08,CAS26} and noting $k^{1/3}\ln k=o(\sqrt{k/\ln k})$ proves~\eqref{eq:lead-asymp}.\qed
 \end{proof}
 
 \section{Sharp Second-Order Refinement: Composite-Part Excess}
@@ -194,7 +202,7 @@ Since $p,q\in[r,2r]$ and $t=r^{-2}$, every pair satisfies $1\le tpq\le 4$, so ev
 \section{Non-Monotone Overshoot and the Prime-Power Greedy Theorem}
 \label{sec:overshoot}
 
-Although $\ln h(k)/L(k)$ climbs monotonically from $0.427886$ at $k=8$ to $0.948463$ at $k=100$, extending the exact census to $k=160$ reveals that the apparent approach from underneath \emph{overshoots $1$ at exactly $k=154$} ($\ln h(154)/L(154)=1.000231$, Table~\ref{tab:oeis}). Yet the ratio cannot stay above $1$ indefinitely.
+Although $\ln h(k)/L(k)$ climbs monotonically from $0.427886$ at $k=8$ to $0.948463$ at $k=100$, exact enumeration reveals that the apparent approach from underneath \emph{overshoots $1$ at exactly $k=154$} ($\ln h(154)/L(154)=1.000231$, Table~\ref{tab:oeis}) and continues climbing past $+6\%$ by $k=299$ ($1.060453$ at $k=300$). Yet the ratio cannot stay above $1$ indefinitely.
 
 \begin{corollary}[Eventual Return Below $1$]
 \label{cor:return}
@@ -264,19 +272,20 @@ certifying $\ln h(14{,}373)/L(14{,}373) \ge \ln P_*(14{,}373)/L(14{,}373) = 1.08
 \centering
 \scriptsize
 \setlength{\tabcolsep}{4pt}
-\caption{Exact-integer lower-bound hierarchy $B(n)\le B^*(n)\le P_*(n)\le L_N(n)\le h(n)$ normalized by $L(n)=2\pi\sqrt{n/(3\ln n)}$ (independently verified in \texttt{verify\_oeis\_a383683.py}, \texttt{star\_floor.py}, and \texttt{star\_replay.cpp}). Prime powers $P_*(n)$ peak at $n=14{,}373$ ($+8.524642\%$); mixed-prime stars $L_{9473}(n)$ cross the $10\%$ threshold, certifying $+10.42996225\%$ at $n=9{,}473$ ($9.877844\times$ prime powers alone). The unrestricted global peak of $\ln h(n)/L(n)$ and its eventual return below $1$ remain open.}
+\caption{Exact-integer lower-bound hierarchy $B(n)\le B^*(n)\le P_*(n)\le L_{9473}(n)\le h(n)$ normalized by $L(n)=2\pi\sqrt{n/(3\ln n)}$ (verified in \texttt{verify\_oeis\_a383683.py}, \texttt{star\_floor.py}, and \texttt{star\_replay.cpp}), alongside the newly computed exact $h(n)$ at $n=160$ and $n=300$. Notice that by $n=300$, exact $h(300)$ already reaches $1.060453$ ($6.96\times$ prime powers alone), far ahead of $P_*(300)=0.986682$.}
 \label{tab:overshoot}
-\begin{tabular}{@{}rrrrr@{}}
+\begin{tabular}{@{}rrrrrr@{}}
 \toprule
-$n$ & Prime squares $B$ & Iterated squares $B^*$ & Prime powers $P_*$ & Mixed-prime stars $L_{9473}$ \\
+$n$ & Prime squares $B$ & Iterated squares $B^*$ & Prime powers $P_*$ & Mixed stars $L_{9473}$ & Exact $h(n)$ \\
 \midrule
-$160$ & $0.901164$ & $0.917236$ & $0.933862$ & $0.933862$ \\
-$1{,}000$ & $1.018795$ & $1.035006$ & $1.048575$ & $1.052417$ \\
-$5{,}000$ & $1.058870$ & $1.071879$ & $1.081060$ & $1.100389$ \\
-$\mathbf{9{,}473}$ & $1.065583$ & $1.077107$ & $1.084671$ & $\mathbf{1.104300}$ \\
-$10{,}000$ & $1.065983$ & $1.077381$ & $1.084816$ & --- \\
-$\mathbf{14{,}373}$ & $1.068088$ & $1.078646$ & $\mathbf{1.085246}$ & --- \\
-$20{,}000$ & $1.069240$ & $1.079041$ & $1.084937$ & --- \\
+$160$ & $0.901164$ & $0.917236$ & $0.933862$ & $0.933862$ & $1.004298$ \\
+$\mathbf{300}$ & $0.953663$ & $0.970443$ & $0.986682$ & $0.986727$ & $\mathbf{1.060453}$ \\
+$1{,}000$ & $1.018795$ & $1.035006$ & $1.048575$ & $1.052417$ & --- \\
+$5{,}000$ & $1.058870$ & $1.071879$ & $1.081060$ & $1.100389$ & --- \\
+$\mathbf{9{,}473}$ & $1.065583$ & $1.077107$ & $1.084671$ & $\mathbf{1.104300}$ & --- \\
+$10{,}000$ & $1.065983$ & $1.077381$ & $1.084816$ & --- & --- \\
+$\mathbf{14{,}373}$ & $1.068088$ & $1.078646$ & $\mathbf{1.085246}$ & --- & --- \\
+$20{,}000$ & $1.069240$ & $1.079041$ & $1.084937$ & --- & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -316,6 +325,58 @@ which is $9.8778443\times$ larger than the prime-power count $P_*(9{,}473)=92298
 (rounded value $1.104299622506$, exceeding $+10.42996225\%$ overshoot; Table~\ref{tab:overshoot}).
 \end{theorem}
 
+\section{Breaking the $k=160$ Barrier: Exact Enumeration to $k=300$}
+\label{sec:enum300}
+
+Prior exact enumerations halted at $k=160$ ($h(160)=765{,}316{,}876$) owing to four representation bottlenecks rather than an intrinsic combinatorial wall: (i)~mixed-radix packing of primes $7\le p\le N$ into a single $128$-bit integer overflows $2^{128}$ past $N=160$; (ii)~hard-coding exceptional parts $\{121,143\}$ stops before $13^2=169$ and the first exceptional collision $2\cdot 121=242$; (iii)~recursing over singleton primes $b_p=1$ repeats identical smooth-shift merges exponentially in $\pi(N)$; and (iv)~forming Cartesian Minkowski sums of shift sets multiplies pass counts across active primes. We eliminate all four bottlenecks via the following exact decomposition.
+
+\begin{proposition}[Exact Singleton-Prime Factorization and Exceptional Dominance]
+\label{prop:enum300}
+Fix a prime cutoff $P_0\ge 5$ and target mass $N\ge P_0$. Let $\mathcal{S}$ denote the lattice of $(P_0-1)$-smooth normalized exponent vectors $\mathbf{x}=(b_q)_{q<P_0}$ with exact minimum smooth mass $C(\mathbf{x})\le N$, and let $\mathcal{E}=\{j\le N:\sum_{p\ge P_0} v_p(j)\ge 2\}$ denote the set of exceptional parts having at least two prime factors $\ge P_0$ (counted with multiplicity). Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Singleton-Prime Factorization:} For every prime $p\ge P_0$ and integer part $j\ge 2$, the normalized contribution $b_p(j)=(j/p)v_p(j)$ equals $1$ if and only if $j=p$. Consequently, a partition attains $b_p=1$ if and only if it contains a single bare part $p$ and no other multiple of $p$. Factoring all $b_p=1$ coordinates out of every core signature $\mathbf{c}=(b_p)_{p\ge P_0}$ (with $b_p\ge 2$ on $\mathrm{supp}(\mathbf{c})$) multiplies the core's exact minimum-mass histogram $\Delta_{\mathbf{c}}(x)$ by the exact singleton-prime polynomial
+  \[
+    Q_{\mathbf{c}}(x) \;=\; \prod_{\substack{P_0\le p\le N \\ p\notin\mathrm{supp}(\mathbf{c})}} (1 + x^p) \pmod{x^{N+1}},
+  \]
+  which updates in $O(N)$ integer additions/subtractions per DFS push/pop ($Q[i]\leftarrow Q[i]\mp Q[i-p]$).
+  \item \textbf{Incremental Tropical Min-Plus Convolution:} For an ordinary core signature $\mathbf{c}$ built from active primes $p_1<\dots<p_r$ with multiplicities $m_i=b_{p_i}\ge 2$ and fixed mass $u=\sum_i p_i m_i$, associativity of min-plus convolution yields
+  \[
+    T_{\mathbf{c}}(\mathbf{x}) \;=\; \min_{\mathbf{s}_r\in p_r\mathcal{S}(m_r)}\dots\min_{\mathbf{s}_1\in p_1\mathcal{S}(m_1)} C(\mathbf{x}-\mathbf{s}_1-\dots-\mathbf{s}_r),
+  \]
+  and stepping $m_i\mapsto m_i+1$ updates the child table in-place using \emph{only} $\mathrm{first}_{\mathcal{S}}[m_i]$ (smooth keys of exact minimum cost $m_i$) while shrinking the active budget $N-u-p_i m_i$.
+  \item \textbf{General Exceptional-Part Partition ($\mathcal{S}_{\mathrm{ord}}\sqcup\mathcal{S}_{\mathrm{exc}}$):} Every $j\in\mathcal{E}$ satisfies $\sum_{p\ge P_0} p b_p(j)=\sum_{p\ge P_0} j v_p(j)\ge 2j > j$. Hence every core signature $\mathbf{c}$ admitting an exceptional subpattern ($\vec{b}(j)\le\mathbf{c}$ for some $j\in\mathcal{E}$) and an ordinary realization of mass $\le N$ also admits a strictly lighter exceptional realization, guaranteeing that enumerating all multisets $M_{\mathcal{E}}$ of $\mathcal{E}$ plus ordinary extensions captures $100\%$ of $\mathcal{S}_{\mathrm{exc}}$ with zero hard-coded part limits; moreover, $b_q=1$ never creates an exceptional subpattern since $b_p(j)\ge P_0>1$ on $\mathrm{supp}(\vec{b}(j))$.
+\end{enumerate}
+\end{proposition}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\caption{Measured exact enumeration performance and cross-verification on a single desktop CPU (AMD Ryzen~9 7900X, zero GPU). \texttt{axe\_hk\_supercounter\_v4\_avx512.cpp} ($P_0=7$, $5$-smooth $\{2,3,5\}$ contiguous row-span AVX-512 \texttt{vpminub}/\texttt{vpminuw} + OpenMP) achieves a $28.9\times$ speedup over the v1.1 baseline at $k=160$ and computes exact $h(0..300)$ in $153.4\text{ s}$. \texttt{axe\_hk\_p11\_dualcheck.cpp} ($P_0=11$, $7$-smooth $\{2,3,5,7\}$ 1-bit bitset) independently dual-verifies all $242$ rows through $k=241$ (the exact disjoint-exceptional boundary before $2\cdot 121=242$).}
+\label{tab:scaling}
+\begin{tabular}{@{}rllrrl@{}}
+\toprule
+$N$ & Engine & Base ($P_0$) & Thr. & Wall & Verification \\
+\midrule
+$160$ & \texttt{entropy\_census} (v1.1) & $\{2,3,5\}$ ($7$) & $1$ & $4.54\text{ s}$ & v1.1 \texttt{b383683.txt} \\
+$160$ & \texttt{sector\_check} (v1.1) & $\{2,3,5,7\}$ ($11$) & $1$ & $3.50\text{ s}$ & v1.1 \texttt{b383683.txt} \\
+$160$ & \texttt{axe\_hk\_v4} (AVX-512) & $\{2,3,5\}$ ($7$) & $16$ & $\mathbf{0.157\text{ s}}$ & $28.9\times$; $161/161$ exact \\
+$200$ & \texttt{v3} vs.\ \texttt{p11} & $7$ vs.\ $11$ & $18/12$ & $1.75/8.63\text{ s}$ & $201/201$ dual-verified \\
+$241$ & \texttt{v4} vs.\ \texttt{v3} vs.\ \texttt{p11} & $7$ vs.\ $11$ & $16/10$ & $\mathbf{5.56}/49.8\text{ s}$ & $242/242$ triple-verified \\
+$254$ & \texttt{v4} vs.\ \texttt{v3} (\texttt{u8}) & $\{2,3,5\}$ ($7$) & $16$ & $\mathbf{10.74}/38.0\text{ s}$ & $255/255$ ($3.53\times$ SIMD) \\
+$275$ & \texttt{axe\_hk\_v4} (\texttt{u16}) & $\{2,3,5\}$ ($7$) & $12$ & $\mathbf{53.40\text{ s}}$ & $276/276$ prefix in $300$ \\
+$\mathbf{300}$ & \texttt{axe\_hk\_v4} (\texttt{u16}) & $\{2,3,5\}$ ($7$) & $10$ & $\mathbf{153.39\text{ s}}$ & $301/301$; $19.1\text{ GB}$ RSS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Packing active $(e_5,e_3)$ rows contiguously along $e_2$ with tight 1D-knapsack coordinate bounds $(R_2,R_3,R_5)$ ($64$-byte aligned) turns every shift $(d_5,d_3,d_2)$ into sequential AVX-512 \texttt{vpminub}/\texttt{vpminuw} sweeps ($64$ \texttt{uint8\_t} / $32$ \texttt{uint16\_t} keys per cycle, Table~\ref{tab:scaling}). Extending the exact census from $k=160$ to $k=300$ uncovers two quantitative landmarks:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Crossing $10^{12}$ and $+6\%$ overshoot:} $h(k)$ crosses $10^9$ at $k=165$, $10^{10}$ at $k=203$, $10^{11}$ at $k=246$, and \textbf{$10^{12}$ at $k=295$} ($h(295)=1{,}043{,}506{,}644{,}277$, $h(300)=1{,}307{,}434{,}567{,}734$), while $\ln h(k)/L(k)$ crosses $1.05$ at $k=263$ and \textbf{$1.06$ at $k=299$} ($1.060453$ at $k=300$).
+  \item \textbf{Empirical second-order growth past the within-bin bound:} $c_2^{\mathrm{emp}}(k)$ rises smoothly from $3.2376$ at $k=160$ to $\mathbf{3.8910}$ at $k=300$ (already $+36.6\%$ above the closed-form within-bin lower bound $2(\sqrt{2}-1)3^{1/4}\zeta(3/2)\approx 2.8482$), while $h(300)/P_*(300)=6.96\times$ and $h(300)/A(300)=80.44\times$.
+\end{itemize}
+Because $98\%$ of recursive subtrees at $N=350$ still satisfy $N-u\le 254$ (\texttt{uint8\_t}), hybrid \texttt{u8}/\texttt{u16} dispatch pushes CPU exact enumeration to $k\approx 350$, while porting the contiguous row-min sweep to high-bandwidth GPU memory ($514\text{ MB}$ grid at $N=400$) brings $k=400$--$450$ into practical reach.
+
 \section{Explicit 5,754-Bit Iso-Entropic Family at $k=2^{27}$}
 \label{sec:iso}
 
@@ -333,13 +394,13 @@ distinct partitions share the entire summary, requiring $\ge 5{,}754$ fixed-leng
 \section{Reproducible Verification}
 \label{sec:repro}
 
-Running \texttt{python3 -B verify\_oeis\_a383683.py} (Python~3.10+ stdlib only) independently verifies Sections~\ref{sec:intro}--\ref{sec:overshoot} and~\ref{sec:iso} (all $65$ exact values $h(0..64)$, exact $A(0..160)$ and $k=154$ crossing against \texttt{b383683.txt}, weighted charge and prime-pair identities, Prime-Power Greedy Theorem vs.\ exact DP, $B\le B^*\le P_*$ through $n=20{,}000$, and Proposition~\ref{prop:5754}). Running \texttt{python3 -B star\_floor.py} and compiling \texttt{g++ -O3 -std=c++17 star\_replay.cpp -o star\_replay \&\& ./star\_replay} independently verify Theorem~\ref{thm:stars} (reproducing the exact $56$-digit count $L_{9473}(9{,}473)$, $9.8778443\times$ prime-power factor, direct product check through $42$, and rational-arithmetic certificate $>1.1042996225$).
+Running \texttt{python3 -B verify\_oeis\_a383683.py} (Python~3.10+ stdlib only) independently verifies Sections~\ref{sec:intro}--\ref{sec:iso}: exact integer-product enumeration $h(0..64)$, all $301$ entries of \texttt{b383683.txt} ($0..300$) against \texttt{b383683\_0\_241\_p11\_dual.txt} ($0..241$), exact bracket $A(k)\le P_*(k)\le h(k)\le p(k)$ and monotonicity for $0..300$, every crossing milestone ($k=154,165,203,246,263,295,299,300$), weighted charge and prime-pair identities, Prime-Power Greedy Theorem vs.\ exact DP ($n=0..20{,}000$), Proposition~\ref{prop:enum300} structural identities through $N=500$, and Proposition~\ref{prop:5754}. Compiling \texttt{axe\_hk\_supercounter\_v4\_avx512.cpp} and \texttt{axe\_hk\_p11\_dualcheck.cpp} (\texttt{g++ -O3 -std=c++20 -march=native -fopenmp}) reproduces \texttt{b383683.txt} ($0..300$) and the independent $P_0=11$ check ($0..241$) byte-for-byte. Running \texttt{python3 -B star\_floor.py} and compiling \texttt{star\_replay.cpp} independently verify Theorem~\ref{thm:stars} ($56$-digit count $L_{9473}(9{,}473)$ and rational certificate $>1.1042996225$).
 
 \begin{credits}
 \subsubsection{\ackname}
-We gratefully thank our supporters from the \$CyberAxe community, Prime Machinery (Michael Dunworth), Zooko Wilcox-O'Hearn (Shielded Labs), the Yukon platform (Eigen Labs), and Dariia Porechna (dariolina) for advising and reviewing the parent six-paper series.
+We gratefully thank our supporters from the \$CyberAxe community, Prime Machinery (Michael Dunworth), Zooko Wilcox-O'Hearn (Shielded Labs), the Yukon platform (Eigen Labs), and Dariia Porechna (dariolina) for advising and reviewing the parent six-paper series. We thank OEIS editors Michel Marcus and M.~F.\ Hasler for noting the \texttt{A034891} cross-reference distinction during draft review.
 \subsubsection*{AI-Use Disclosure}
-AI research assistants (Kestrel / Neon R40 and independent review models) assisted with proof verification, exact OEIS enumeration scripts, lower-bound certification, and manuscript typesetting under the direction and full authorship responsibility of Jeremy Benisek (CyberAxe).
+AI research assistants (Kestrel / Neon R40 and independent review models) assisted with proof verification, exact OEIS enumeration algorithms and AVX-512 C++20 implementations, lower-bound certification, and manuscript typesetting under the direction and full authorship responsibility of Jeremy Benisek (CyberAxe).
 \end{credits}
 
 \begin{thebibliography}{9}
@@ -352,4 +413,5 @@ AI research assistants (Kestrel / Neon R40 and independent review models) assist
 \bibitem{Ver} Vershynin, R.: A friendly proof of the Berry--Esseen theorem (independent non-identically distributed case). Lecture Notes, UC Irvine
 \bibitem{Paper6} Benisek, J. (CyberAxe): The cost of correspondence and preserving identity: affine-deficit conservation, spanning-tree reconstruction, holonomy spectra, and entropy blindness. Companion Preprint v1.3 (LNCS Series, Paper~\#6), Dec.\ 2026
 \end{thebibliography}
+
 \end{document}
